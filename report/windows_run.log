@@ -1,0 +1,59 @@
+=== 平台: Windows 11 | build 10.0.22631 | Python 3.11.7 ===
+
+=== 0) 数据库与依赖 ===
+PostgreSQL: 16.2
+sqlalchemy 2.1.9 | alembic 1.20.1 | psycopg2 2.9.13
+
+=== 1) SHA256SUMS 逐条复核（45 条）===
+rc=0
+OK: 45  FAIL: 0
+
+=== 2) gen ===
+rc=0
+examples=7 categories=7
+
+=== 3) verify（32 条，全部对真 PostgreSQL）===
+rc=0
+PASS: 32  FAIL: 0
+SUMMARY 32/32 PASS
+[PASS] V01 连的是真 PostgreSQL（不是内存库/模拟），版本 >= 16 PG 16.2，连接方式 pgserver(embedded PostgreSQL)
+[PASS] V02 Alembic 迁移能真跑 upgrade head，四张表都建出来 alembic_version=0002 表=['reward_adjustments', 'reward_items', 'settlement_lines', 'settlement_statements'] err=
+[PASS] V07 AC1 CH-001 2026-10 奖励 5000 低于起付线 10000 → 本期实付 0 gross=5000 payable=0
+[PASS] V10 AC1 两期已付之和 = 11000 = 该收款方奖励合计（5000+6000），一分不差 0 + 11000 = 11000
+[PASS] V12 AC2 同一 period 重跑两次，全部结算单的数量与金额完全不变 8 行 → 8 行；差异 无
+[PASS] V14 AC2 已 confirmed 的结算单不受重跑影响：状态与 5 项金额全不变 status=confirmed 金额不变=True
+[PASS] V17 AC3 RF-102 2026-11 奖励 5000 被 -8000 冲回 → 本期实付 0 gross=5000 adj=-8000 payable=0
+[PASS] V20 AC4 同一笔奖励不会出现在两张结算单里（含多次重跑之后） 重复 无
+[PASS] V29 四条 AC 都要求「有测试」：pytest 真跑通过（rc=0，失败 0） rc=0 passed=19 failed=0
+[PASS] V31 交叉验证：任务（SQL）与 Python 独立实现（不走 SQL）在三个 period 上结论完全一致 只在 SQL 侧 无 / 只在 Python 侧 无 / 四项金额差异 无 / 结转差异 无
+
+=== 4) pytest -v ===
+rc=0
+PASSED: 19
+============================= 19 passed in 1.32s ==============================
+
+=== 5) 结算单实际内容（直查库）===
+period | payee | gross | adj | carried_in | payable | carry_out | status
+2026-10 | CH-001 | 5000 | 0 | 0 | 0 | 5000 | draft
+2026-10 | CH-002 | 15000 | 0 | 0 | 15000 | 0 | draft
+2026-10 | CH-003 | 12000 | 0 | 0 | 12000 | 0 | draft
+2026-11 | CH-001 | 6000 | 0 | 5000 | 11000 | 0 | draft
+2026-11 | CH-002 | 3000 | 2000 | 0 | 0 | 5000 | draft
+2026-11 | CH-003 | 4000 | 0 | 0 | 0 | 4000 | draft
+2026-11 | RF-102 | 5000 | -8000 | 0 | 0 | -3000 | draft
+2026-12 | CH-001 | 30000 | 0 | 0 | 30000 | 0 | draft
+
+=== 6) 重跑幂等（同一 period 再跑一次，直查对比）===
+before md5: 6a65d56e15bf8ae5909320e81ec5d5a2
+rerun 2026-10: {'period': '2026-10', 'deleted_drafts': 3, 'released_rewards': 3, 'created': 3, 'skipped_confirmed': 0, 'carried_out_payees': 1}
+rerun 2026-11: {'period': '2026-11', 'deleted_drafts': 4, 'released_rewards': 4, 'created': 4, 'skipped_confirmed': 0, 'carried_out_payees': 3}
+after  md5: 6a65d56e15bf8ae5909320e81ec5d5a2
+
+=== 7) on_hold 与奖励不重复（直查）===
+RW-005(on_hold) 在明细中出现次数: 0
+重复出现的奖励数: 0
+
+=== 8) pii ===
+scanned=44 hits=0
+rc=0
+

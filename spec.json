@@ -1,0 +1,220 @@
+{
+ "pid": "2967",
+ "code": "S6-REF-013",
+ "title": "会员空间平台 · 月度结算单生成：截止时间、起付线与结转",
+ "engine_rel": "pkg/engine.py",
+ "render_rel": "pkg/render.py",
+ "extras": "extras",
+ "csv": "settlements_expected.csv",
+ "coverage_csv": "coverage.csv",
+ "md": "settlements.md",
+ "id_col": "case_id",
+ "cols": [
+  "case_id",
+  "period",
+  "payee_type",
+  "payee_id",
+  "payee_name",
+  "gross_fen",
+  "adjustment_fen",
+  "carried_in_fen",
+  "expected_payable_fen",
+  "expected_carry_out_fen",
+  "expected_has_statement"
+ ],
+ "scale": "9 条虚构奖励 / 3 条调整 / 5 个收款方 / 3 个期次 / 8 张结算单 / 2 张核心表 / 2 份 Alembic 迁移 / 19 个 pytest 用例 / 7 类覆盖 / 32 项 AC 断言",
+ "intro": "本包为「月度结算单生成」交付物：结算单生成任务（每月 1 日 03:00 生成上一自然月，支持 --period 重跑）、两张核心表与两份 Alembic 迁移、起付线与结转逻辑（低于起付线或为负则本期付 0、全额结转，并生成 carry_forward 明细行）、draft 重跑幂等（删 draft 重建并把奖励释放回 pending，已 confirmed 的不受影响）、同一笔奖励/调整只被一张结算单使用、19 个 pytest 与 32 条 AC 断言。全部断言跑在真 PostgreSQL 16 上，并用一套 Python 独立实现做交叉验证。",
+ "coverage_title": "7 类情形覆盖对照表",
+ "nondeterministic_note": "奖励、调整与收款方全部硬编码（UUID 从固定命名空间派生）；generated_at 由 period 算出（下月 1 日 03:00+08:00）而不是取 now()，因此同一批数据重跑产出完全一致。已实测连跑三次金额不变，并在 Windows 与 Ubuntu 两侧核对。",
+ "fiction": "渠道方名称、转介绍人编号与全部金额均为虚构；不含真实个人信息、企业信息与客户名称。",
+ "rules": [
+  "每月 1 日 03:00（固定偏移 +08:00）生成上一自然月的结算单；generated_at 由 period 算出而非 now()，保证可复现。",
+  "统计边界：reward_items.earned_at <= 期末（最后一天 23:59:59）；reward_adjustments.approved_at <= 期末且 status=approved。",
+  "只有 status=pending 的奖励入单；on_hold 不入；已被别的结算单 settle 的也不再入。",
+  "调整允许为负（负数冲回），只有 approved 的参与。",
+  "同一笔调整只被一张结算单使用：若已出现在「期次早于本期」的结算单明细里，本期不再计入。",
+  "carried_in_fen = 同一收款方期次更早的最新一张结算单的结转额（结转额 = gross+adjustment+carried_in-payable，可正可负）。",
+  "payable = gross + adjustment + carried_in；低于起付线 10000 分或为负 → 本期付 0、全额结转并生成 carry_forward 行；否则照付、结转 0。",
+  "withheld_tax_fen 初始 0（财务后录），net_fen = payable_fen - withheld_tax_fen。",
+  "本期既无新奖励也无新调整的收款方不生成结算单（只有上期结转不构成开单理由）。",
+  "重跑：该期 draft 结算单删除重建，删除时把它占用的奖励释放回 pending；已 confirmed 的一律不碰。",
+  "settlement_statements 上有 (payee_type, payee_id, period) 唯一约束，数据库层面保证每收款方每期最多一张。",
+  "alembic.ini 保持纯 ASCII：Alembic 用系统 locale 读该文件，中文注释会让 upgrade 在跑迁移前就 UnicodeDecodeError。"
+ ],
+ "deliverables": [
+  [
+   "pkg/settlement.py",
+   "结算单生成任务：算边界、删 draft 重建、汇总奖励与调整、取上期结转、写单与明细、标记 settled"
+  ],
+  [
+   "pkg/engine.py",
+   "口径常量（起付线/时区偏移/生成时点/各条开关）+ 虚构奖励与调整 + 手算期望"
+  ],
+  [
+   "pkg/schema.py",
+   "四张表的 SQLAlchemy 模型（含 payable_fen >= 0 的 CHECK 与唯一约束）"
+  ],
+  [
+   "pkg/db.py",
+   "真 PostgreSQL 连接与建库/灌数/查询（pgserver 内嵌或外部 DSN）"
+  ],
+  [
+   "pkg/pycalc.py",
+   "Python 侧独立实现（不走 SQL），用于与任务交叉验证"
+  ],
+  [
+   "alembic/",
+   "两份迁移：0001 建四张表、0002 补 payable 非负 CHECK 与 generated_at 索引"
+  ],
+  [
+   "tests/",
+   "19 个 pytest 用例，覆盖工单点名的四条 AC 与若干口径边界"
+  ],
+  [
+   "data/statements_snapshot.csv",
+   "真跑到库里之后导出的结算单快照（12 列）"
+  ],
+  [
+   "docs/rules.md",
+   "结算口径逐条说明（工单未写死处在此定死）"
+  ],
+  [
+   "docs/table_mapping.md",
+   "表结构映射与上下游对接点"
+  ],
+  [
+   "docs/settlements.md",
+   "逐例手算对照说明"
+  ]
+ ],
+ "mutations": [
+  [
+   "M1 起付线从 10000 改成 5000",
+   "MIN_PAYOUT_FEN = 10000",
+   "MIN_PAYOUT_FEN = 5000"
+  ],
+  [
+   "M2 只在结转额为正时才写 carry_forward 行（负结转丢明细）",
+   "CARRY_LINE_POSITIVE_ONLY = False",
+   "CARRY_LINE_POSITIVE_ONLY = True"
+  ],
+  [
+   "M3 on_hold 也入单",
+   "EXCLUDE_ON_HOLD = True",
+   "EXCLUDE_ON_HOLD = False"
+  ],
+  [
+   "M4 重跑不删除 draft（只累加）",
+   "REBUILD_DRAFT_ON_RERUN = True",
+   "REBUILD_DRAFT_ON_RERUN = False"
+  ],
+  [
+   "M5 上期结转只取 confirmed 的结算单",
+   "CARRY_IN_FROM_ANY_STATUS = True",
+   "CARRY_IN_FROM_ANY_STATUS = False"
+  ],
+  [
+   "M6 负数调整不参与冲回",
+   "INCLUDE_NEGATIVE_ADJUSTMENT = True",
+   "INCLUDE_NEGATIVE_ADJUSTMENT = False"
+  ],
+  [
+   "M7 调整可以重复使用（不判重）",
+   "ADJUSTMENT_CONSUMED_ONCE = True",
+   "ADJUSTMENT_CONSUMED_ONCE = False"
+  ]
+ ],
+ "acs": [
+  [
+   "AC1",
+   "低于起付线的金额结转到下期，两期金额之和与奖励合计一致（有测试）",
+   "直接跑两个期次，断言 CH-001 2026-10 奖励 5000 低于起付线 10000 → 实付 0、结转 5000、并生成金额 5000 的 carry_forward 明细行；再断言 2026-11 的 carried_in 为 5000、gross 6000、实付 11000、结转 0；最后断言两期已付之和 0+11000 恰等于该收款方截至 11 月底的奖励合计 11000。同时断言 pytest 真跑通过且 test_carry_forward_below_min_payout / test_two_period_sum_equals_reward_total 两个用例真实存在",
+   "python tools/verify.py",
+   [
+    "[PASS] V07",
+    "[PASS] V08",
+    "[PASS] V09",
+    "[PASS] V10",
+    "[PASS] V11",
+    "[PASS] V29",
+    "[PASS] V30"
+   ]
+  ],
+  [
+   "AC2",
+   "同一 period 重跑两次，draft 结算单的数量与金额不变，已确认结算单不变（有测试）",
+   "先跑一遍全量并快照全部结算单的 (period, payee_id, 五项金额, status)；再对 2026-10 与 2026-11 各重跑一次，断言快照完全一致；断言重跑确实走了「删 draft 再重建」这条路径（deleted_drafts=3/4、released_rewards=3/3）；再把 2026-10 的 CH-003 置为 confirmed，重跑后断言其状态仍为 confirmed、5 项金额一字不改、明细行未被删、且 skipped_confirmed=1",
+   "python tools/verify.py",
+   [
+    "[PASS] V12",
+    "[PASS] V13",
+    "[PASS] V14",
+    "[PASS] V15",
+    "[PASS] V16"
+   ]
+  ],
+  [
+   "AC3",
+   "负数调整大于当期奖励时，本期 payable_fen 为 0 且差额结转到下期（有测试）",
+   "断言 RF-102 2026-11 的 gross=5000、adjustment=-8000、payable_fen=0；断言结转额为 -3000 且明细里恰好有一条金额 -3000 的 carry_forward 行；断言这张单同时含 reward/adjustment/carry_forward 三类明细；另有用例验证负结转会被下期带走（2026-12 新奖励 20000 时 carried_in=-3000、实付 17000）",
+   "python tools/verify.py",
+   [
+    "[PASS] V17",
+    "[PASS] V18",
+    "[PASS] V19"
+   ]
+  ],
+  [
+   "AC4",
+   "同一笔奖励不会出现在两张结算单中（有测试）",
+   "跑完三个期次并故意重跑两期，然后用 SQL 分组统计 reward 类型明细的 source_id，断言没有任何 source_id 出现两次或跨两张结算单；再断言所有 status=settled 的奖励其 settled_statement_id 都指向真实存在的结算单（无悬空引用）；同类规则也覆盖调整：断言没有调整被两张结算单重复使用",
+   "python tools/verify.py",
+   [
+    "[PASS] V20",
+    "[PASS] V21",
+    "[PASS] V24"
+   ]
+  ]
+ ],
+ "deps": [
+  "Python 3.11+（已在 3.11.7 与 3.12.3 实跑）。",
+  "**必需**：`sqlalchemy>=2`、`alembic`、`psycopg2-binary`（或 psycopg 3）。",
+  "**必需**：一个真 PostgreSQL 16。两种接法任选其一：",
+  "  · 设 `SETTLE2967_DSN`（或 `DATABASE_URL`）指向已有实例；",
+  "  · 不设就自动用 `pgserver`（pip 包，随附 PostgreSQL 二进制）起内嵌实例，数据目录在临时目录、退出即弃。",
+  "Ubuntu 实测做法：`docker run -d --name pg3057 -e POSTGRES_PASSWORD=pg3057 -p 55432:5432 postgres:16-alpine` 后 export DSN。"
+ ],
+ "third_party": [
+  [
+   "PostgreSQL",
+   "Windows 16.2（pgserver 内嵌）/ Ubuntu 16.16（docker postgres:16-alpine）",
+   "PostgreSQL License"
+  ],
+  [
+   "SQLAlchemy",
+   "2.1.9（两侧同版本）",
+   "MIT"
+  ],
+  [
+   "Alembic",
+   "1.20.1（两侧同版本）",
+   "MIT"
+  ],
+  [
+   "psycopg2-binary",
+   "2.9.13（两侧同版本）",
+   "LGPL with exceptions"
+  ],
+  [
+   "pgserver",
+   "0.1.4（仅 Windows 侧用于起内嵌 PG）",
+   "MIT"
+  ]
+ ],
+ "gates": [
+  "`python tools/verify.py` —— 完整模式：32 条断言全部真跑（含 Alembic upgrade/downgrade、真 SQL 查询、真跑 pytest 子进程）。本单没有可跳过的断言，缺数据库会直接失败而不是静默跳过。",
+  "`python -m pytest tests -v` —— 19 个用例，同样必须连真库。",
+  "`python -m alembic upgrade head` / `downgrade base` —— 可直接在包内独立执行，不依赖 verify。",
+  "`python -m pkg.settlement --period 2026-11` —— 手动重跑某期（任务入口）。"
+ ]
+}

@@ -1,0 +1,8 @@
+case_id,period,payee_type,payee_id,payee_name,gross_fen,adjustment_fen,carried_in_fen,expected_payable_fen,expected_carry_out_fen,expected_has_statement
+2026-10|CH-001,2026-10,channel,CH-001,杭州云栖渠道服务有限公司,5000,0,0,0,5000,true
+2026-11|CH-001,2026-11,channel,CH-001,杭州云栖渠道服务有限公司,6000,0,5000,11000,0,true
+2026-10|CH-002,2026-10,channel,CH-002,苏州明远商务咨询有限公司,15000,0,0,15000,0,true
+2026-11|CH-002,2026-11,channel,CH-002,苏州明远商务咨询有限公司,3000,2000,0,0,5000,true
+2026-11|RF-102,2026-11,referrer,RF-102,转介绍人 B（虚构）,5000,-8000,0,0,-3000,true
+2026-10|CH-003,2026-10,channel,CH-003,宁波港盛企业服务有限公司,12000,0,0,12000,0,true
+2026-11|CH-003,2026-11,channel,CH-003,宁波港盛企业服务有限公司,4000,0,0,0,4000,true
