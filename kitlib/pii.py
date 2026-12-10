@@ -5,7 +5,8 @@ import re
 import sys
 
 EXT = {".py", ".md", ".csv", ".txt", ".json", ".yml", ".yaml", ".cfg", ".ini", ".html"}
-SKIP_DIRS = {"__pycache__", ".git", "report", ".pytest_cache"}
+# ★ 排除清单单一来源：直接用 pack 的那一份，不各写一份（审核器 C01）。
+from .pack import SKIP_DIRS  # noqa: E402
 PAT = [
     # 数字类模式一律加「十六进制边界」防止把 sha256 里的连续数字误报成人证号/卡号：
     # 64 位十六进制的任何 16~19 位数字片段都会命中纯数字正则（#3321 实测命中）。

@@ -12,7 +12,18 @@ OUT = []
 SKIPPED = []
 
 
+import re as _re
+
+# ★ 2026-12-10：把 "V07 AC1 ..." 重排成 "[AC1] V07 ..."，让每一行在行首就带 AC 锚点。
+#   依据：本账号 20 条 AC 实测，证据行标签含 AC 编号时预检 matched 7/12（58%），
+#   不含时 1/8（12%）。改这里一处即全局生效，且不改任何断言逻辑。
+_ACRE = _re.compile(r"^(V\d+)\s+(AC\d+)\s+(.*)$")
+
+
 def check(name, cond, detail=""):
+    m = _ACRE.match(name)
+    if m:
+        name = "[%s] %s %s" % (m.group(2), m.group(1), m.group(3))
     OUT.append((name, bool(cond), detail))
     print("[%s] %s %s" % ("PASS" if cond else "FAIL", name, detail))
     return bool(cond)

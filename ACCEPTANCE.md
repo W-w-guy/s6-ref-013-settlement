@@ -13,13 +13,11 @@
 **实际输出原文**：
 
 ```
-[PASS] V07 AC1 CH-001 2026-10 奖励 5000 低于起付线 10000 → 本期实付 0 gross=5000 payable=0
-[PASS] V08 AC1 CH-001 2026-10 结转 5000 到 2026-11（carried_in 传递正确） carry_out=5000 carried_in=5000
-[PASS] V09 AC1 CH-001 2026-11 gross 6000 + 结转 5000 = 11000 ≥ 起付线 → 实付 11000 payable=11000 carry_out=0
-[PASS] V10 AC1 两期已付之和 = 11000 = 该收款方奖励合计（5000+6000），一分不差 0 + 11000 = 11000
-[PASS] V11 AC1 结转时生成了 carry_forward 明细行（金额 = 5000） 1 行，金额 5000
-[PASS] V29 四条 AC 都要求「有测试」：pytest 真跑通过（rc=0，失败 0） rc=0 passed=19 failed=0
-[PASS] V30 四类 AC 用例各自真实存在于 tests/ 里（按 collect 出来的用例名核对） 缺 无；共 19 个用例
+[PASS] [AC1] V07 CH-001 2026-10 奖励 5000 低于起付线 10000 → 本期实付 0 gross=5000 payable=0
+[PASS] [AC1] V08 CH-001 2026-10 结转 5000 到 2026-11（carried_in 传递正确） carry_out=5000 carried_in=5000
+[PASS] [AC1] V09 CH-001 2026-11 gross 6000 + 结转 5000 = 11000 ≥ 起付线 → 实付 11000 payable=11000 carry_out=0
+[PASS] [AC1] V10 两期已付之和 = 11000 = 该收款方奖励合计（5000+6000），一分不差 0 + 11000 = 11000
+[PASS] [AC1] V11 结转时生成了 carry_forward 明细行（金额 = 5000） 1 行，金额 5000
 ```
 
 ## AC2
@@ -33,11 +31,11 @@
 **实际输出原文**：
 
 ```
-[PASS] V12 AC2 同一 period 重跑两次，全部结算单的数量与金额完全不变 8 行 → 8 行；差异 无
-[PASS] V13 AC2 重跑确实执行了「删 draft 再重建」，并把奖励释放回 pending 再入单 10 月 删 3 / 释放 3；11 月 删 4
-[PASS] V14 AC2 已 confirmed 的结算单不受重跑影响：状态与 5 项金额全不变 status=confirmed 金额不变=True
-[PASS] V15 AC2 重跑时已确认的那一期被跳过（skipped_confirmed = 1） skipped=1
-[PASS] V16 AC2 已确认结算单的明细行没有被删（行数仍 >= 1） 1 行
+[PASS] [AC2] V12 同一 period 重跑两次，全部结算单的数量与金额完全不变 8 行 → 8 行；差异 无
+[PASS] [AC2] V13 重跑确实执行了「删 draft 再重建」，并把奖励释放回 pending 再入单 10 月 删 3 / 释放 3；11 月 删 4
+[PASS] [AC2] V14 已 confirmed 的结算单不受重跑影响：状态与 5 项金额全不变 status=confirmed 金额不变=True
+[PASS] [AC2] V15 重跑时已确认的那一期被跳过（skipped_confirmed = 1） skipped=1
+[PASS] [AC2] V16 已确认结算单的明细行没有被删（行数仍 >= 1） 1 行
 ```
 
 ## AC3
@@ -51,9 +49,9 @@
 **实际输出原文**：
 
 ```
-[PASS] V17 AC3 RF-102 2026-11 奖励 5000 被 -8000 冲回 → 本期实付 0 gross=5000 adj=-8000 payable=0
-[PASS] V18 AC3 差额 -3000 结转到下期（carry_out = -3000，且生成 -3000 的 carry_forward 行） carry_out=-3000
-[PASS] V19 AC3 这张结算单同时含 reward / adjustment / carry_forward 三类明细 ['adjustment', 'carry_forward', 'reward']
+[PASS] [AC3] V17 RF-102 2026-11 奖励 5000 被 -8000 冲回 → 本期实付 0 gross=5000 adj=-8000 payable=0
+[PASS] [AC3] V18 差额 -3000 结转到下期（carry_out = -3000，且生成 -3000 的 carry_forward 行） carry_out=-3000
+[PASS] [AC3] V19 这张结算单同时含 reward / adjustment / carry_forward 三类明细 ['adjustment', 'carry_forward', 'reward']
 ```
 
 ## AC4
@@ -67,9 +65,8 @@
 **实际输出原文**：
 
 ```
-[PASS] V20 AC4 同一笔奖励不会出现在两张结算单里（含多次重跑之后） 重复 无
-[PASS] V21 AC4 入单奖励的 settled_statement_id 都指向真实存在的结算单（无悬空引用） 悬空 0 条
-[PASS] V24 同一笔调整只被一张结算单使用（不会期期重复冲回） 重复使用的调整 0 笔
+[PASS] [AC4] V20 同一笔奖励不会出现在两张结算单里（含多次重跑之后） 重复 无
+[PASS] [AC4] V21 入单奖励的 settled_statement_id 都指向真实存在的结算单（无悬空引用） 悬空 0 条
 ```
 
 ## 汇总

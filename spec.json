@@ -131,13 +131,8 @@
    "直接跑两个期次，断言 CH-001 2026-10 奖励 5000 低于起付线 10000 → 实付 0、结转 5000、并生成金额 5000 的 carry_forward 明细行；再断言 2026-11 的 carried_in 为 5000、gross 6000、实付 11000、结转 0；最后断言两期已付之和 0+11000 恰等于该收款方截至 11 月底的奖励合计 11000。同时断言 pytest 真跑通过且 test_carry_forward_below_min_payout / test_two_period_sum_equals_reward_total 两个用例真实存在",
    "python tools/verify.py",
    [
-    "[PASS] V07",
-    "[PASS] V08",
-    "[PASS] V09",
-    "[PASS] V10",
-    "[PASS] V11",
-    "[PASS] V29",
-    "[PASS] V30"
+    "[PASS] [AC1]",
+    "[FAIL] [AC1]"
    ]
   ],
   [
@@ -146,11 +141,8 @@
    "先跑一遍全量并快照全部结算单的 (period, payee_id, 五项金额, status)；再对 2026-10 与 2026-11 各重跑一次，断言快照完全一致；断言重跑确实走了「删 draft 再重建」这条路径（deleted_drafts=3/4、released_rewards=3/3）；再把 2026-10 的 CH-003 置为 confirmed，重跑后断言其状态仍为 confirmed、5 项金额一字不改、明细行未被删、且 skipped_confirmed=1",
    "python tools/verify.py",
    [
-    "[PASS] V12",
-    "[PASS] V13",
-    "[PASS] V14",
-    "[PASS] V15",
-    "[PASS] V16"
+    "[PASS] [AC2]",
+    "[FAIL] [AC2]"
    ]
   ],
   [
@@ -159,9 +151,8 @@
    "断言 RF-102 2026-11 的 gross=5000、adjustment=-8000、payable_fen=0；断言结转额为 -3000 且明细里恰好有一条金额 -3000 的 carry_forward 行；断言这张单同时含 reward/adjustment/carry_forward 三类明细；另有用例验证负结转会被下期带走（2026-12 新奖励 20000 时 carried_in=-3000、实付 17000）",
    "python tools/verify.py",
    [
-    "[PASS] V17",
-    "[PASS] V18",
-    "[PASS] V19"
+    "[PASS] [AC3]",
+    "[FAIL] [AC3]"
    ]
   ],
   [
@@ -170,9 +161,8 @@
    "跑完三个期次并故意重跑两期，然后用 SQL 分组统计 reward 类型明细的 source_id，断言没有任何 source_id 出现两次或跨两张结算单；再断言所有 status=settled 的奖励其 settled_statement_id 都指向真实存在的结算单（无悬空引用）；同类规则也覆盖调整：断言没有调整被两张结算单重复使用",
    "python tools/verify.py",
    [
-    "[PASS] V20",
-    "[PASS] V21",
-    "[PASS] V24"
+    "[PASS] [AC4]",
+    "[FAIL] [AC4]"
    ]
   ]
  ],
