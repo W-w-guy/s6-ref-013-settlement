@@ -295,3 +295,12 @@ def main():
     check("V32 落盘的结算单快照 CSV 与库里实际数据行数一致（%d 行）" % len(db.statements(eng)),
           snap_csv.count("\n") - 1 == len(db.statements(eng)),
           "CSV %d 行 / 库 %d 行" % (snap_csv.count("\n") - 1, len(db.statements(eng))))
+
+    # ★ 2026-12-10 新增（Ubuntu 侧实测抓出的真缺陷）：快照里的 generated_at 必须一律
+    #   以 +08:00 落笔。它是 timestamptz，psycopg2 会按**会话时区**给偏移，换个库就换写法，
+    #   而这份 CSV 进了 SHA256SUMS —— 环境一变重跑 gen 就 FAILED。原实现靠
+    #   `.isoformat()` 直出，Windows 给 +00:00、Linux pgserver 给 +08:00。已改为
+    #   extras._iso8() 强制 +08:00，本条断言锁住它，禁止回退。
+    offs = sorted({ln.rsplit(",", 1)[-1][-6:] for ln in snap_csv.strip().splitlines()[1:]})
+    check("V33 快照 CSV 的 generated_at 一律固定 +08:00（跨库/跨平台字节可复现）",
+          offs == ["+08:00"], "实测时区后缀集合 %s（须恰为 ['+08:00']）" % (offs,))

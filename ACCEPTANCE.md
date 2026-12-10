@@ -72,5 +72,5 @@
 ## 汇总
 
 ```
-SUMMARY 32/32 PASS
+SUMMARY 33/33 PASS
 ```

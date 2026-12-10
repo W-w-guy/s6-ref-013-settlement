@@ -15,7 +15,10 @@ SKIP_FILES = {"SHA256SUMS.txt"}
 # 不进 SHA256SUMS **但仍在 zip 里**的文件：xlsx 是 zip、条目带本地时间与
 # create_system，openpyxl 每次写出的字节都不同（实测重跑 gen 后恰好 1 条不一致）。
 # 对它做字节校验只会得到恒假的「失败」，正确做法是改比单元格值（另出 CSV 转储）。
-SUMS_SKIP_EXT = {".xlsx"}
+# ★ 2026-12-10 修：.zip 必须排除。上一次把 dist_2967.zip 放进交付树后重打包，
+#   新 zip 把旧 zip 整个套了进去（171KB → 344KB），且包内出现自己的副本。
+SUMS_SKIP_EXT = {".xlsx", ".zip"}
+SKIP_EXT = {".zip"}
 FIXED_DT = (2026, 1, 1, 0, 0, 0)
 
 
@@ -30,6 +33,10 @@ def walk(root):
         dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
         for fn in sorted(fns):
             if fn in SKIP_FILES or fn.endswith(".pyc"):
+                continue
+            # ★ .zip 既不进包也不进校验和：交付树里放一份 dist_*.zip 是为了让仓库
+            #   自带交付件副本，重打包时若不排除就会被套进新 zip（实测 171KB→344KB）。
+            if os.path.splitext(fn)[1].lower() in SKIP_EXT:
                 continue
             fp = os.path.join(dp, fn)
             yield os.path.join(fp), os.path.relpath(fp, root).replace(os.sep, "/")

@@ -5,8 +5,26 @@
 """
 import csv
 import os
+from datetime import timedelta, timezone
 
 import engine as E
+
+# ★ 2026-12-10 修（真缺陷，Ubuntu 侧实测抓出）：generated_at 是 timestamptz，
+#   psycopg2 按**会话时区**返回带偏移的 datetime —— Windows 内嵌 PG 给 +00:00、
+#   Linux docker(PG 默认 UTC) 给 +00:00，而 pgserver 在 Linux 上给 +08:00。
+#   同一时刻三种写法 → 这份 CSV 进了 SHA256SUMS，换个环境重跑 gen 就 FAILED。
+#   修法：序列化前统一 astimezone 到固定 +08:00（不依赖系统 tzdata），
+#   让字节只由代码决定，与连哪个库无关。
+_TZ8 = timezone(timedelta(hours=8))
+
+
+def _iso8(dt):
+    """把 timestamptz 统一成 +08:00 的 ISO 8601 字符串（naive 按 +08:00 解释）。"""
+    if dt is None:
+        return ""
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=_TZ8).isoformat()
+    return dt.astimezone(_TZ8).isoformat()
 
 
 RULES = "docs/rules.md"
@@ -119,7 +137,7 @@ def write_extras(docs_dir):
         rows.append([s["period"], s["payee_type"], s["payee_id"], s["gross_fen"],
                      s["adjustment_fen"], s["carried_in_fen"], s["payable_fen"],
                      s["withheld_tax_fen"], s["net_fen"], carry_out,
-                     s["status"], s["generated_at"].isoformat()])
+                     s["status"], _iso8(s["generated_at"])])
     p = os.path.join(root, SNAPSHOT)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, "w", encoding="utf-8", newline="\n") as f:

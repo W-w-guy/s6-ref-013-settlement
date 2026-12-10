@@ -1,9 +1,9 @@
 [OK] 原件必须全绿 rc=0
-[ OK ] M1 起付线从 10000 改成 5000 -> 被抓到 ['SUMMARY 27/32 PASS']
-[ OK ] M2 只在结转额为正时才写 carry_forward 行（负结转丢明细） -> 被抓到 ['SUMMARY 29/32 PASS']
-[ OK ] M3 on_hold 也入单 -> 被抓到 ['SUMMARY 28/32 PASS']
+[ OK ] M1 起付线从 10000 改成 5000 -> 被抓到 ['SUMMARY 28/33 PASS']
+[ OK ] M2 只在结转额为正时才写 carry_forward 行（负结转丢明细） -> 被抓到 ['SUMMARY 30/33 PASS']
+[ OK ] M3 on_hold 也入单 -> 被抓到 ['SUMMARY 29/33 PASS']
 [ OK ] M4 重跑不删除 draft（只累加） -> 被抓到 ['(Background on this error at: https://sqlalche.me/e/21/gkpj)']
-[ OK ] M5 上期结转只取 confirmed 的结算单 -> 被抓到 ['SUMMARY 27/32 PASS']
-[ OK ] M6 负数调整不参与冲回 -> 被抓到 ['SUMMARY 29/32 PASS']
-[ OK ] M7 调整可以重复使用（不判重） -> 被抓到 ['SUMMARY 28/32 PASS']
+[ OK ] M5 上期结转只取 confirmed 的结算单 -> 被抓到 ['SUMMARY 28/33 PASS']
+[ OK ] M6 负数调整不参与冲回 -> 被抓到 ['SUMMARY 30/33 PASS']
+[ OK ] M7 调整可以重复使用（不判重） -> 被抓到 ['SUMMARY 29/33 PASS']
 MUTATION PASS（7/7 被抓到）

@@ -1,5 +1,17 @@
 [PASS] V01 连的是真 PostgreSQL（不是内存库/模拟），版本 >= 16 PG 16.2，连接方式 pgserver(embedded PostgreSQL)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, 建结算相关四张表：奖励、调整、结算单、结算单明细
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, 给结算单加数据库级兜底：payable_fen 非负、carried_in 与 adjustments 可负
 [PASS] V02 Alembic 迁移能真跑 upgrade head，四张表都建出来 alembic_version=0002 表=['reward_adjustments', 'reward_items', 'settlement_lines', 'settlement_statements'] err=
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0002 -> 0001, 给结算单加数据库级兜底：payable_fen 非负、carried_in 与 adjustments 可负
+INFO  [alembic.runtime.migration] Running downgrade 0001 -> , 建结算相关四张表：奖励、调整、结算单、结算单明细
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, 建结算相关四张表：奖励、调整、结算单、结算单明细
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, 给结算单加数据库级兜底：payable_fen 非负、carried_in 与 adjustments 可负
 [PASS] V03 downgrade base 后再 upgrade head 也能跑通（迁移可回滚） err=无
 [PASS] V04 settlement_statements 含工单点名的 11 个业务列（按序） 实测前 12 列 ['id', 'payee_type', 'payee_id', 'period', 'gross_fen', 'adjustment_fen', 'carried_in_fen', 'payable_fen', 'withheld_tax_fen', 'net_fen', 'status', 'generated_at', 'org_id']
 [PASS] V05 数据库级兜底：payable_fen >= 0 的 CHECK 约束真的存在于库里 命中 ['ck_stmt_payable_nonneg']
@@ -30,17 +42,6 @@
 [PASS] V30 四类 AC 用例各自真实存在于 tests/ 里（按 collect 出来的用例名核对） 缺 无；共 19 个用例
 [PASS] V31 交叉验证：任务（SQL）与 Python 独立实现（不走 SQL）在三个 period 上结论完全一致 只在 SQL 侧 无 / 只在 Python 侧 无 / 四项金额差异 无 / 结转差异 无
 [PASS] V32 落盘的结算单快照 CSV 与库里实际数据行数一致（8 行） CSV 8 行 / 库 8 行
+[PASS] V33 快照 CSV 的 generated_at 一律固定 +08:00（跨库/跨平台字节可复现） 实测时区后缀集合 ['+08:00']（须恰为 ['+08:00']）
 
-SUMMARY 32/32 PASS
-INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
-INFO  [alembic.runtime.migration] Will assume transactional DDL.
-INFO  [alembic.runtime.migration] Running upgrade  -> 0001, 建结算相关四张表：奖励、调整、结算单、结算单明细
-INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, 给结算单加数据库级兜底：payable_fen 非负、carried_in 与 adjustments 可负
-INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
-INFO  [alembic.runtime.migration] Will assume transactional DDL.
-INFO  [alembic.runtime.migration] Running downgrade 0002 -> 0001, 给结算单加数据库级兜底：payable_fen 非负、carried_in 与 adjustments 可负
-INFO  [alembic.runtime.migration] Running downgrade 0001 -> , 建结算相关四张表：奖励、调整、结算单、结算单明细
-INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
-INFO  [alembic.runtime.migration] Will assume transactional DDL.
-INFO  [alembic.runtime.migration] Running upgrade  -> 0001, 建结算相关四张表：奖励、调整、结算单、结算单明细
-INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, 给结算单加数据库级兜底：payable_fen 非负、carried_in 与 adjustments 可负
+SUMMARY 33/33 PASS
